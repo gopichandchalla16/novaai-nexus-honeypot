@@ -268,6 +268,20 @@ Callback failures never interrupt the main API.
 
 ---
 
+## Known Limitations
+
+This project was built for a hackathon with a fixed evaluator contract. These limits are real and are covered by tests in `tests/test_nova.py` (the tests named `test_known_limitation_*`).
+
+- **Detection is keyword rules, not a model.** `detector.py` matches word lists as substrings. For example, "now" matches inside "know", so an ordinary sentence containing "know" counts as urgency. A scam that avoids the listed words is not detected.
+- **Extraction over reports.** `extractor.py` treats any 9 to 18 digit number as a bank account, so a 10 digit phone number is reported as one. Any `name@domain` text is reported as a UPI ID, so ordinary email addresses are included.
+- **Sessions live in process memory.** `sessions.py` is a plain dictionary. It has no expiry, grows with every new session ID, is cleared on restart, and is not shared between workers.
+- **Authentication is optional.** If the `API_KEY` environment variable is not set, every caller is accepted. When a key is set, a missing or wrong key still returns HTTP 200 with a default reply, never 401 or 403, to match the evaluator's rules. There is no rate limiting.
+- **Replies are templates.** `agent.py` picks one of four fixed replies by confidence level. It does not use an LLM and does not adapt to the conversation.
+- **The callback is tied to one URL.** `callback.py` posts to the hackathon's fixed endpoint and ignores all errors on purpose, so a failed delivery is not retried or logged.
+- **No measured accuracy.** There is no labelled dataset, so false positive and false negative rates are unknown.
+
+---
+
 ## 👥 Team
 
 **Team Name:** NovaAI Nexus
